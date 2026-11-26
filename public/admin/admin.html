@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Knowly</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="logo">KNOWLY<span>.</span></div>
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#users" class="nav-link">Data Pengguna</a>
+            <a href="#history" class="nav-link">Riwayat Scan</a>
+            <a href="#products" class="nav-link">Manajemen Produk</a>
+            <a href="#verification" class="nav-link">Verifikasi Produk</a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">KNOWLY MANAGEMENT</p>
+                <h1>Dashboard Admin</h1>
+                <p class="subtitle">Pantau dan kelola aktivitas website Knowly.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong id="adminUsername">Admin</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <div id="pageMessage" class="message" hidden></div>
+
+        <section id="dashboard" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Ringkasan Dashboard</h2>
+                    <p>Informasi umum aktivitas Knowly.</p>
+                </div>
+                <button id="refreshButton" class="refresh-button">Muat Ulang</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon">U</div>
+                    <p>Total Pengguna</p>
+                    <h3 id="totalUsers">0</h3>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">S</div>
+                    <p>Total Pemindaian</p>
+                    <h3 id="totalScans">0</h3>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">P</div>
+                    <p>Total Produk</p>
+                    <h3 id="totalProducts">0</h3>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">V</div>
+                    <p>Produk Terverifikasi</p>
+                    <h3 id="verifiedProducts">0</h3>
+                </article>
+            </div>
+
+            <div class="welcome-card">
+                <div>
+                    <p class="eyebrow">ADMIN CENTER</p>
+                    <h2>Selamat datang di Knowly!</h2>
+                    <p>
+                        Kelola data pengguna, pantau riwayat pemindaian,
+                        dan periksa informasi produk melalui dashboard ini.
+                    </p>
+                </div>
+                <div class="welcome-symbol">K.</div>
+            </div>
+        </section>
+
+        <section id="users" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Data Pengguna</h2>
+                    <p>Daftar pengguna yang terdaftar di Knowly.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Jenis Kelamin</th>
+                            <th>Usia</th>
+                            <th>Tanggal Bergabung</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTable">
+                        <tr><td colspan="5">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="history" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Riwayat Pemindaian</h2>
+                    <p>Aktivitas pemindaian produk oleh pengguna.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pengguna</th>
+                            <th>Produk</th>
+                            <th>Status</th>
+                            <th>Waktu Scan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable">
+                        <tr><td colspan="5">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="products" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Manajemen Produk</h2>
+                    <p>Daftar produk yang tersimpan dalam database.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Produk</th>
+                            <th>Merek</th>
+                            <th>Kategori</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable">
+                        <tr><td colspan="5">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="verification" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Verifikasi Produk</h2>
+                    <p>Periksa informasi produk sebelum mengubah statusnya.</p>
+                </div>
+            </div>
+
+            <div id="verificationList" class="verification-list">
+                Memuat data produk...
+            </div>
+        </section>
+
+        <footer>
+            Knowly Admin Panel &copy; 2026
+        </footer>
+
+    </main>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowly - Smart Product Scanner</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Knowly<span>.</span></a>
+        <div class="nav-label">SMART PRODUCT SCANNER</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-badge">
+                <span class="status-dot"></span>
+                SMART PRODUCT RECOGNITION
+            </div>
+
+            <h1>Kenali Produkmu,<br><span>Lebih dari Sekadar Kemasan.</span></h1>
+
+            <p>
+                Pindai produk dengan mudah dan temukan informasi
+                mengenai merek, komposisi, serta kandungan nutrisinya
+                melalui Knowly.
+            </p>
+
+            <div class="choice-container">
+
+                <article class="choice-card user-card">
+                    <div class="choice-icon">⌕</div>
+                    <span class="card-tag">PUBLIC ACCESS</span>
+                    <h2>Masuk sebagai User</h2>
+                    <p>
+                        Kenali produk dan temukan informasi
+                        yang kamu butuhkan melalui pemindaian.
+                    </p>
+                    <button onclick="showUserForm()">
+                        Mulai Sekarang <span>→</span>
+                    </button>
+                </article>
+
+                <article class="choice-card admin-card">
+                    <div class="choice-icon">⌘</div>
+                    <span class="card-tag">PRIVATE ACCESS</span>
+                    <h2>Masuk sebagai Admin</h2>
+                    <p>
+                        Kelola data produk, pantau aktivitas,
+                        dan lihat riwayat pemindaian pengguna.
+                    </p>
+                    <button onclick="showAdminForm()">
+                        Login Admin <span>→</span>
+                    </button>
+                </article>
+
+            </div>
+
+            <div class="hero-footer">
+                <span>KNOW MORE. CHOOSE BETTER.</span>
+                <span>© 2026 KNOWLY</span>
+            </div>
+        </section>
+
+        <!-- Form User -->
+        <section class="modal" id="userModal">
+            <div class="modal-card">
+                <button class="close-button" onclick="closeModals()">×</button>
+                <span class="card-tag">USER ACCESS</span>
+                <h2>Selamat Datang!</h2>
+                <p>Masukkan nama untuk mulai menggunakan Knowly.</p>
+
+                <form id="userForm">
+                    <label>Nama pengguna</label>
+                    <input type="text" id="username"
+                        placeholder="Masukkan nama kamu" required maxlength="100">
+
+                    <label>Jenis kelamin <span>(opsional)</span></label>
+                    <select id="gender">
+                        <option value="">Tidak ingin mengisi</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+
+                    <label>Usia <span>(opsional)</span></label>
+                    <input type="number" id="age"
+                        placeholder="Masukkan usia" min="1" max="120">
+
+                    <button type="submit" class="primary-button">
+                        Lanjutkan →
+                    </button>
+                    <p id="userMessage" class="message"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Form Admin -->
+        <section class="modal" id="adminModal">
+            <div class="modal-card">
+                <button class="close-button" onclick="closeModals()">×</button>
+                <span class="card-tag">ADMIN ACCESS</span>
+                <h2>Login Admin</h2>
+                <p>Masuk ke dashboard pengelolaan Knowly.</p>
+
+                <form id="adminForm">
+                    <label>Username Admin</label>
+                    <input type="text" id="adminUsername"
+                        placeholder="Username admin" required>
+
+                    <label>Password</label>
+                    <input type="password" id="adminPassword"
+                        placeholder="Password admin" required>
+
+                    <button type="submit" class="primary-button">
+                        Masuk Dashboard →
+                    </button>
+                    <p id="adminMessage" class="message"></p>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

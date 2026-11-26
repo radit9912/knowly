@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner - Knowly</title>
+    <link rel="stylesheet" href="scanner.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <h2>Knowly<span>.</span></h2>
+        <button id="logoutButton" class="logout-button">Keluar</button>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <p class="eyebrow">SMART PRODUCT SCANNER</p>
+            <h1>Kenali Produkmu dengan Knowly</h1>
+            <p>Perlihatkan bagian depan kemasan produk untuk mengenalinya.</p>
+            <p id="userGreeting">Memuat akun...</p>
+        </section>
+
+        <section class="scanner-card">
+            <div class="camera-area">
+                <video id="camera" autoplay playsinline muted></video>
+                <img id="previewImage" alt="Pratinjau gambar produk">
+
+                <div class="scan-line" id="scanLine"></div>
+
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                    <div class="camera-icon">📷</div>
+                    <p>Kamera belum diaktifkan</p>
+                </div>
+            </div>
+
+            
+<div class="scanner-actions">
+    <button id="cameraButton" class="secondary-button">
+        Aktifkan Kamera
+    </button>
+
+    <button id="galleryButton" class="secondary-button">
+        Pilih dari Galeri
+    </button>
+
+    <input
+        type="file"
+        id="galleryInput"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+    >
+
+    <button id="scanButton" class="primary-button" disabled>
+        SCAN
+    </button>
+
+    <button id="retakeButton" class="secondary-button" hidden>
+        Ambil Ulang
+    </button>
+</div>
+
+
+            <p id="statusMessage" class="status-message">
+                Aktifkan kamera untuk memulai pemindaian.
+            </p>
+        </section>
+
+        <section class="result-card" id="resultCard" hidden>
+            <h2>Hasil Pemindaian</h2>
+            <p id="resultStatus"></p>
+
+            <div class="result-content">
+                <p><strong>Nama Produk:</strong> <span id="productName">-</span></p>
+                <p><strong>Merek:</strong> <span id="productBrand">-</span></p>
+                <p><strong>Kategori:</strong> <span id="productCategory">-</span></p>
+                <p><strong>Status:</strong> <span id="verificationStatus">-</span></p>
+                <p><strong>Informasi:</strong> <span id="productDescription">-</span></p>
+                <p><strong>Komposisi:</strong> <span id="productIngredients">-</span></p>
+            </div>
+
+            <div id="nutritionSection" hidden>
+                <h3>Informasi Nutrisi</h3>
+                <p>Kalori: <span id="calories">-</span></p>
+                <p>Gula: <span id="sugar">-</span></p>
+                <p>Lemak: <span id="fat">-</span></p>
+                <p>Protein: <span id="protein">-</span></p>
+                <p>Natrium: <span id="sodium">-</span></p>
+            </div>
+
+            <p class="disclaimer">
+                Informasi nutrisi hanya ditampilkan apabila tersedia dalam
+                data produk yang berstatus terverifikasi.
+            </p>
+        </section>
+    </main>
+
+    <script src="scanner.js"></script>
+</body>
+</html>
