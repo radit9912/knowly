@@ -5,44 +5,155 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scanner - Knowly</title>
+
     <link rel="stylesheet" href="scanner.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .age-advice {
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #e9ddff;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #f8f3ff, #ffffff);
+        }
+
+        .age-advice[hidden] {
+            display: none !important;
+        }
+
+        .age-advice-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .age-advice-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: #eee5ff;
+            color: #7548e8;
+            font-size: 20px;
+        }
+
+        .age-advice-heading h3 {
+            margin: 0;
+            color: #17132b;
+            font-size: 17px;
+        }
+
+        .age-advice p {
+            margin: 0;
+            color: #51486b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .age-advice-note {
+            display: block;
+            margin-top: 12px;
+            color: #89819d;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+    </style>
 </head>
+
 <body>
 
     <header class="topbar">
-        <h2>Knowly<span>.</span></h2>
-        <button id="logoutButton" class="logout-button">Keluar</button>
+        <a href="/" class="brand">
+            <img
+                src="/assets/images/knowly-ilustrasi.jpg"
+                alt="Robot Knowly"
+                class="brand-image"
+            >
+            <span>Knowly<span class="brand-dot">.</span></span>
+        </a>
+
+        <button id="logoutButton" class="logout-button">
+            Keluar
+        </button>
     </header>
 
     <main class="container">
+
         <section class="welcome">
-            <p class="eyebrow">SMART PRODUCT SCANNER</p>
-            <h1>Kenali Produkmu dengan Knowly</h1>
-            <p>Perlihatkan bagian depan kemasan produk untuk mengenalinya.</p>
-            <p id="userGreeting">Memuat akun...</p>
+            <span class="eyebrow">SMART PRODUCT SCANNER</span>
+
+            <h1>Kenali Produkmu dengan <span>Knowly</span></h1>
+
+            <p>
+                Pindai kemasan produk untuk mendapatkan informasi
+                mengenai nama, merek, komposisi, dan kandungan nutrisi.
+            </p>
+
+            <div class="welcome-user">
+                <span class="welcome-icon">✦</span>
+                <span id="userGreeting">Memuat akun...</span>
+            </div>
         </section>
 
-        <section class="scanner-card">
-            <div class="camera-area">
-                <video id="camera" autoplay playsinline muted></video>
-                <img id="previewImage" alt="Pratinjau gambar produk">
+        <section class="workspace" id="scannerWorkspace">
 
-                <div class="scan-line" id="scanLine"></div>
+            <section class="scanner-card">
 
-                <div class="camera-placeholder" id="cameraPlaceholder">
-                    <div class="camera-icon">📷</div>
-                    <p>Kamera belum diaktifkan</p>
+                <div class="section-heading">
+                    <div>
+                        <span class="section-label">PRODUCT RECOGNITION</span>
+                        <h2>Pindai Produk</h2>
+                    </div>
+
+                    <span class="camera-badge">LIVE SCANNER</span>
                 </div>
-            </div>
 
-            
+                <div class="camera-area">
+
+                    <video id="camera" autoplay playsinline muted></video>
+
+                    <img
+                        id="previewImage"
+                        alt="Pratinjau gambar produk"
+                    >
+
+                    <div class="scan-overlay">
+                        <div class="scan-frame"></div>
+                        <div class="scan-line" id="scanLine"></div>
+                    </div>
+
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <div class="camera-icon">⌕</div>
+                        <h3>Siap Mengenali Produk?</h3>
+                        <p>Aktifkan kamera atau pilih gambar dari galeri.</p>
+                    </div>
+
+                </div>
+
+                <div class="scanner-instruction">
+                    <span class="instruction-icon">ⓘ</span>
+                    Pastikan bagian depan kemasan terlihat jelas.
+                </div>
+
 <div class="scanner-actions">
+
     <button id="cameraButton" class="secondary-button">
-        Aktifkan Kamera
+        <span>◉</span> Aktifkan Kamera
+    </button>
+
+    <button id="switchCameraButton" class="secondary-button" hidden>
+        <span>⟳</span> Putar Kamera
     </button>
 
     <button id="galleryButton" class="secondary-button">
-        Pilih dari Galeri
+        <span>▧</span> Pilih dari Galeri
     </button>
 
     <input
@@ -53,49 +164,145 @@
     >
 
     <button id="scanButton" class="primary-button" disabled>
-        SCAN
+        SCAN PRODUK <span>→</span>
     </button>
 
-    <button id="retakeButton" class="secondary-button" hidden>
+    <button id="retakeButton" class="retake-button" hidden>
         Ambil Ulang
     </button>
+
 </div>
 
+                <p id="statusMessage" class="status-message">
+                    Aktifkan kamera untuk memulai pemindaian.
+                </p>
 
-            <p id="statusMessage" class="status-message">
-                Aktifkan kamera untuk memulai pemindaian.
-            </p>
+            </section>
+
+            <section class="result-card" id="resultCard" hidden>
+
+                <div class="result-heading">
+                    <div>
+                        <span class="section-label">SCAN RESULT</span>
+                        <h2>Informasi Produk</h2>
+                    </div>
+
+                    <span class="result-icon">✓</span>
+                </div>
+
+                <div class="result-status-box">
+                    <span class="status-indicator"></span>
+                    <p id="resultStatus">Menunggu hasil pemindaian...</p>
+                </div>
+
+                <div class="product-information">
+
+                    <div class="info-item">
+                        <span class="info-label">NAMA PRODUK</span>
+                        <p id="productName">-</p>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">MEREK</span>
+                        <p id="productBrand">-</p>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">KATEGORI</span>
+                        <p id="productCategory">-</p>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">STATUS VERIFIKASI</span>
+                        <p id="verificationStatus">-</p>
+                    </div>
+
+                    <div class="info-item full-info">
+                        <span class="info-label">INFORMASI PRODUK</span>
+                        <p id="productDescription">-</p>
+                    </div>
+
+                    <div class="info-item full-info">
+                        <span class="info-label">KOMPOSISI</span>
+                        <p id="productIngredients">-</p>
+                    </div>
+
+                </div>
+
+                <div id="nutritionSection" class="nutrition-section" hidden>
+
+                    <div class="nutrition-heading">
+                        <span>✦</span>
+                        <h3>Informasi Nutrisi</h3>
+                    </div>
+
+                    <div class="nutrition-grid">
+
+                        <div class="nutrition-item">
+                            <span>Kalori</span>
+                            <strong id="calories">-</strong>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <span>Gula</span>
+                            <strong id="sugar">-</strong>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <span>Lemak</span>
+                            <strong id="fat">-</strong>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <span>Protein</span>
+                            <strong id="protein">-</strong>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <span>Natrium</span>
+                            <strong id="sodium">-</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- SARAN BERDASARKAN UMUR -->
+                <section id="ageAdvice" class="age-advice" hidden>
+
+                    <div class="age-advice-heading">
+                        <span class="age-advice-icon">✦</span>
+                        <h3>Saran untuk Anda</h3>
+                    </div>
+
+                    <p id="ageAdviceText"></p>
+
+                    <span class="age-advice-note">
+                        Saran ini bersifat umum berdasarkan kelompok umur.
+                        Perhatikan komposisi, informasi nutrisi, dan kebutuhan
+                        pribadi saat memilih makanan.
+                    </span>
+
+                </section>
+
+                <p class="disclaimer">
+                    Informasi ditampilkan berdasarkan data produk
+                    yang tersedia di database Knowly. Informasi nutrisi
+                    hanya ditampilkan apabila tersedia dan terverifikasi.
+                </p>
+
+            </section>
+
         </section>
 
-        <section class="result-card" id="resultCard" hidden>
-            <h2>Hasil Pemindaian</h2>
-            <p id="resultStatus"></p>
+        <footer class="page-footer">
+            <span>KNOW MORE. CHOOSE BETTER.</span>
+            <span>© 2026 KNOWLY</span>
+        </footer>
 
-            <div class="result-content">
-                <p><strong>Nama Produk:</strong> <span id="productName">-</span></p>
-                <p><strong>Merek:</strong> <span id="productBrand">-</span></p>
-                <p><strong>Kategori:</strong> <span id="productCategory">-</span></p>
-                <p><strong>Status:</strong> <span id="verificationStatus">-</span></p>
-                <p><strong>Informasi:</strong> <span id="productDescription">-</span></p>
-                <p><strong>Komposisi:</strong> <span id="productIngredients">-</span></p>
-            </div>
-
-            <div id="nutritionSection" hidden>
-                <h3>Informasi Nutrisi</h3>
-                <p>Kalori: <span id="calories">-</span></p>
-                <p>Gula: <span id="sugar">-</span></p>
-                <p>Lemak: <span id="fat">-</span></p>
-                <p>Protein: <span id="protein">-</span></p>
-                <p>Natrium: <span id="sodium">-</span></p>
-            </div>
-
-            <p class="disclaimer">
-                Informasi nutrisi hanya ditampilkan apabila tersedia dalam
-                data produk yang berstatus terverifikasi.
-            </p>
-        </section>
     </main>
 
     <script src="scanner.js"></script>
+
 </body>
 </html>

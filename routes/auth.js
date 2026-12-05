@@ -102,7 +102,7 @@ router.post('/admin/login', async (req, res) => {
         const [admins] = await db.execute(
             `SELECT id, username, password_hash
              FROM admins
-             WHERE id = 1 AND username = ?
+             WHERE username = ?
              LIMIT 1`,
             [username]
         );

@@ -6,8 +6,8 @@ const session = require('express-session');
 const multer = require('multer');
 const path = require('path');
 
+const chatbotRoutes = require('./routes/chatbot');
 const { db, testConnection } = require('./config/database');
-
 const { readProductText } = require('./services/ocrService');
 const { recognizeProduct } = require('./services/deepseekService');
 
@@ -20,6 +20,14 @@ const { requireUser } = require('./middleware/authMiddleware');
 const app = express();
 
 // ===================================
+// PENGATURAN RAILWAY
+// ===================================
+
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
+
+// ===================================
 // PENGATURAN DASAR SERVER
 // ===================================
 
@@ -27,7 +35,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 if (!process.env.SESSION_SECRET) {
-    throw new Error('SESSION_SECRET belum diatur di file .env');
+    throw new Error('SESSION_SECRET belum diatur.');
 }
 
 app.use(session({
@@ -37,7 +45,7 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         maxAge: 24 * 60 * 60 * 1000
     }
@@ -51,10 +59,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/session', sessionRoutes);
 
 // ===================================
-// ROUTE ADMIN
+// ROUTE ADMIN DAN CHATBOT
 // ===================================
 
 app.use('/api/admin', adminRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 // ===================================
 // FOLDER PUBLIC DAN UPLOADS
@@ -142,6 +151,58 @@ function extractJSON(text) {
 }
 
 // ===================================
+// SARAN PRODUK BERDASARKAN USIA
+// ===================================
+
+function getAgeSuggestion(age) {
+    if (age === null || age === undefined || age === '') {
+        return null;
+    }
+
+    const userAge = Number(age);
+
+    if (!Number.isInteger(userAge) || userAge < 1 || userAge > 120) {
+        return null;
+    }
+
+    let suggestions = [];
+
+    if (userAge <= 12) {
+        suggestions = [
+            'Di usia pertumbuhan, penting untuk mengonsumsi makanan yang beragam. Perhatikan kandungan gula dan garam pada kemasan, ya.',
+            'Makanan ini bisa menjadi bagian dari variasi camilan. Jangan lupa tetap mengonsumsi makanan bergizi seperti buah dan sayuran.',
+            'Yuk, perhatikan informasi gizi pada kemasan. Pilih camilan secukupnya dan tetap utamakan makanan bergizi.',
+            'Pada usia ini, kebutuhan gizi masih penting untuk pertumbuhan. Jangan menjadikan camilan sebagai pengganti makanan utama.'
+        ];
+    } else if (userAge <= 17) {
+        suggestions = [
+            'Di usia remaja, tubuh masih membutuhkan beragam zat gizi. Nikmati camilan secukupnya dan tetap imbangi dengan makanan bergizi.',
+            'Jangan lupa memperhatikan kandungan gula, garam, dan lemak pada label nutrisi. Keseimbangan makanan tetap penting.',
+            'Camilan boleh menjadi teman aktivitas, tetapi jangan sampai menggantikan makanan utama yang bergizi.',
+            'Kebutuhan gizi setiap orang berbeda. Perhatikan informasi nutrisi dan variasikan pilihan makanan sehari-hari.'
+        ];
+    } else if (userAge <= 59) {
+        suggestions = [
+            'Untuk menjaga pola makan seimbang, perhatikan ukuran porsi serta kandungan gula, garam, dan lemak pada produk ini.',
+            'Produk ini dapat dipertimbangkan sebagai bagian dari variasi makanan. Tetap imbangi dengan makanan bergizi lainnya.',
+            'Yuk, biasakan membaca label nutrisi sebelum memilih produk. Kebutuhan setiap orang bisa berbeda.',
+            'Menjaga pola makan tidak harus menghindari semua camilan. Perhatikan porsi dan variasikan makanan sehari-hari.'
+        ];
+    } else {
+        suggestions = [
+            'Pada usia ini, memperhatikan kandungan gula, garam, dan lemak dapat membantu dalam memilih makanan sehari-hari.',
+            'Perhatikan informasi nutrisi dan ukuran porsi pada kemasan. Kebutuhan setiap orang dapat berbeda sesuai kondisi masing-masing.',
+            'Pilih makanan secara bervariasi dan jangan lupa memperhatikan kandungan nutrisi pada produk ini.',
+            'Jika memiliki pantangan atau kondisi kesehatan tertentu, sesuaikan pilihan makanan dengan anjuran tenaga kesehatan.'
+        ];
+    }
+
+    const randomIndex = Math.floor(Math.random() * suggestions.length);
+
+    return suggestions[randomIndex];
+}
+
+// ===================================
 // STATUS SERVER
 // ===================================
 
@@ -177,7 +238,6 @@ app.get('/api/database', async (req, res) => {
 
 // ===================================
 // PEMINDAIAN PRODUK KNOWLY
-// HANYA USER YANG SUDAH LOGIN
 // ===================================
 
 app.post(
@@ -198,10 +258,17 @@ app.post(
 
             const imagePath = '/uploads/' + req.file.filename;
 
-            // ===================================
-            // SIMPAN RIWAYAT AWAL
-            // ===================================
+            // Mengambil umur pengguna yang sedang login
+            const [userRows] = await db.execute(
+                'SELECT age FROM users WHERE id = ? LIMIT 1',
+                [req.session.userId]
+            );
 
+            const userAge = userRows.length > 0
+                ? userRows[0].age
+                : null;
+
+            // Menyimpan riwayat awal
             const [insert] = await db.execute(
                 `INSERT INTO scan_history
                 (scanned_image, user_id, scan_status)
@@ -211,9 +278,7 @@ app.post(
 
             scanId = insert.insertId;
 
-            // ===================================
             // 1. MEMBACA TEKS DENGAN OCR
-            // ===================================
 
             let ocrText = '';
 
@@ -223,14 +288,13 @@ app.post(
                 ocrText = await readProductText(req.file.path);
 
                 console.log('KNOWLY: OCR selesai.');
+                console.log('HASIL OCR:', ocrText);
 
             } catch (error) {
                 console.error('OCR gagal:', error.message);
             }
 
-            // ===================================
-            // 2. DEEPSEEK VISION (OPSIONAL)
-            // ===================================
+            // 2. DEEPSEEK VISION
 
             let visionResult = null;
             let visionRaw = '';
@@ -257,9 +321,7 @@ app.post(
                 visionResult?.product_name || ''
             ).trim();
 
-            // ===================================
-            // 3. MENGAMBIL DATA PRODUK DATABASE
-            // ===================================
+            // 3. MENGAMBIL DATA PRODUK
 
             const [products] = await db.execute(
                 'SELECT * FROM products'
@@ -278,9 +340,7 @@ app.post(
             let matchedProduct = null;
             let highestScore = 0;
 
-            // ===================================
             // 4. MENCOCOKKAN PRODUK
-            // ===================================
 
             for (const product of products) {
                 const productName = String(
@@ -295,21 +355,25 @@ app.post(
 
                 let score = 0;
 
-                // Cocokkan nama dari DeepSeek
+                // Pencocokan nama dari Vision
                 if (
                     normalizedCandidate &&
                     (
                         normalizedCandidate === normalizedName ||
-                        normalizedCandidate.includes(normalizedName)
+                        normalizedCandidate.includes(normalizedName) ||
+                        normalizedName.includes(normalizedCandidate)
                     )
                 ) {
                     score = 1;
                 }
 
-                // Cocokkan nama produk dengan hasil OCR
+                // Pencocokan teks OCR
                 if (
                     normalizedOCR &&
-                    normalizedOCR.includes(normalizedName)
+                    (
+                        normalizedOCR.includes(normalizedName) ||
+                        normalizedName.includes(normalizedOCR)
+                    )
                 ) {
                     score = Math.max(score, 1);
                 }
@@ -328,35 +392,26 @@ app.post(
                     const wordScore =
                         matchedWords.length / productWords.length;
 
-                    if (
-                        matchedWords.length >= 2 &&
-                        wordScore >= 0.75
-                    ) {
+                    if (matchedWords.length >= 2 && wordScore >= 0.75) {
                         score = Math.max(score, wordScore);
                     }
                 }
 
-                // Menyimpan kecocokan terbaik
                 if (score > highestScore) {
                     highestScore = score;
                     matchedProduct = product;
                 }
             }
 
-            // ===================================
             // 5. MEMASTIKAN HASIL COCOK
-            // ===================================
 
             if (highestScore < 0.75) {
                 matchedProduct = null;
             }
 
-            // ===================================
-            // 6. MENENTUKAN STATUS PEMINDAIAN
-            // ===================================
+            // 6. MENENTUKAN STATUS
 
             let scanStatus = 'not_found';
-
             let recognizedName = candidateName || null;
 
             if (matchedProduct) {
@@ -366,14 +421,9 @@ app.post(
                     matchedProduct.verification_status === 'verified'
                         ? 'found'
                         : 'unverified';
-
-            } else {
-                scanStatus = 'not_found';
             }
 
-            // ===================================
-            // 7. MENYIMPAN HASIL KE DATABASE
-            // ===================================
+            // 7. MENYIMPAN HASIL
 
             await db.execute(
                 `UPDATE scan_history
@@ -391,9 +441,11 @@ app.post(
                 ]
             );
 
-            // ===================================
-            // 8. MENGIRIM HASIL KE SCANNER
-            // ===================================
+            // 8. MEMBUAT SARAN BERDASARKAN USIA
+
+            const ageSuggestion = getAgeSuggestion(userAge);
+
+            // 9. MENGIRIM HASIL KE SCANNER
 
             res.json({
                 success: true,
@@ -404,7 +456,9 @@ app.post(
                 vision: visionResult,
                 visionRaw,
                 product: matchedProduct,
-                scanStatus
+                scanStatus,
+                age: userAge,
+                ageSuggestion
             });
 
         } catch (error) {
@@ -464,7 +518,7 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
     console.log('================================');
     console.log('KNOWLY SERVER BERHASIL DIMULAI');
-    console.log(`Alamat: http://localhost:${PORT}`);
+    console.log(`Port server: ${PORT}`);
     console.log('================================');
 
     await testConnection();

@@ -1,7 +1,7 @@
 
-// ===================================
-// MEMBUKA DAN MENUTUP FORM
-// ===================================
+/* ===================================
+   MEMBUKA DAN MENUTUP FORM
+=================================== */
 
 function showUserForm() {
     closeModals();
@@ -18,9 +18,10 @@ function closeModals() {
     document.getElementById('adminModal').classList.remove('show');
 }
 
-// ===================================
-// PENDAFTARAN USER
-// ===================================
+
+/* ===================================
+   PENDAFTARAN USER
+=================================== */
 
 document.getElementById('userForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -66,9 +67,10 @@ document.getElementById('userForm').addEventListener('submit', async (event) => 
     }
 });
 
-// ===================================
-// LOGIN ADMIN
-// ===================================
+
+/* ===================================
+   LOGIN ADMIN
+=================================== */
 
 document.getElementById('adminForm').addEventListener('submit', async (event) => {
     event.preventDefault();

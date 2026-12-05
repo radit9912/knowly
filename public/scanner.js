@@ -1,9 +1,9 @@
-
 const camera = document.getElementById('camera');
 const previewImage = document.getElementById('previewImage');
 const cameraPlaceholder = document.getElementById('cameraPlaceholder');
 
 const cameraButton = document.getElementById('cameraButton');
+const switchCameraButton = document.getElementById('switchCameraButton');
 const galleryButton = document.getElementById('galleryButton');
 const galleryInput = document.getElementById('galleryInput');
 const scanButton = document.getElementById('scanButton');
@@ -13,10 +13,99 @@ const logoutButton = document.getElementById('logoutButton');
 const statusMessage = document.getElementById('statusMessage');
 const scanLine = document.getElementById('scanLine');
 const resultCard = document.getElementById('resultCard');
+const scannerWorkspace = document.getElementById('scannerWorkspace');
+
+const ageAdvice = document.getElementById('ageAdvice');
+const ageAdviceText = document.getElementById('ageAdviceText');
 
 let cameraStream = null;
 let capturedBlob = null;
 let previewURL = null;
+let userAge = null;
+
+// Pengaturan kamera
+let currentFacingMode = 'environment';
+let availableCameras = [];
+let currentCameraIndex = 0;
+let isSwitchingCamera = false;
+
+
+// ===================================
+// SARAN BERDASARKAN UMUR
+// ===================================
+
+const ageAdviceGroups = {
+    child: [
+        'Pada usia ini, penting untuk memperhatikan variasi makanan sehari-hari. Periksa kandungan gula dan komposisi produk sebelum mengonsumsinya.',
+        'Produk ini dapat menjadi salah satu pilihan makanan, tetapi jangan lupa mengonsumsi makanan bergizi seimbang seperti sayur, buah, dan sumber protein.',
+        'Biasakan membaca label kemasan bersama orang tua agar lebih memahami kandungan gula, garam, dan bahan yang digunakan.',
+        'Kebutuhan nutrisi masih penting diperhatikan pada masa pertumbuhan. Jangan menjadikan makanan kemasan sebagai pengganti makanan utama.'
+    ],
+
+    teenager: [
+        'Pada masa pertumbuhan, tubuh membutuhkan asupan yang beragam. Perhatikan kandungan gula, lemak, dan protein pada produk ini.',
+        'Kamu dapat mengenal produk ini melalui komposisi dan informasi nutrisinya. Tetap variasikan pilihan makanan sehari-hari.',
+        'Perhatikan ukuran sajian pada label. Kandungan nutrisi yang tertera bisa berbeda dengan jumlah yang kamu konsumsi.',
+        'Jadikan produk ini sebagai bagian dari pilihan makanan yang bervariasi, bukan satu-satunya sumber nutrisi.'
+    ],
+
+    adult: [
+        'Pada usia dewasa, penting untuk memperhatikan jumlah konsumsi dan kandungan nutrisi. Sesuaikan pilihan makanan dengan kebutuhan sehari-hari.',
+        'Periksa kandungan gula, lemak, dan natrium sebelum memilih produk. Perhatikan juga ukuran sajian pada kemasan.',
+        'Produk ini dapat dipertimbangkan sebagai bagian dari pola makan yang bervariasi. Tetap imbangi dengan makanan bergizi lainnya.',
+        'Jangan hanya melihat nama atau merek produk. Perhatikan komposisi dan informasi nutrisi sebelum mengonsumsinya.'
+    ],
+
+    senior: [
+        'Pada usia lanjut, kebutuhan setiap orang dapat berbeda. Perhatikan kandungan gula, natrium, dan ukuran sajian produk ini.',
+        'Sebelum memilih produk, periksa komposisi dan informasi nutrisinya. Sesuaikan dengan kebutuhan pribadi dan anjuran tenaga kesehatan jika ada.',
+        'Pilih makanan secara bervariasi dan perhatikan kandungan garam maupun gula pada label kemasan.',
+        'Produk ini tidak otomatis cocok untuk semua orang pada usia lanjut. Pertimbangkan kondisi dan kebutuhan masing-masing.'
+    ]
+};
+
+function getRandomAdvice(age) {
+    if (age === null || age === undefined || age === '') {
+        return null;
+    }
+
+    const numericAge = Number(age);
+
+    if (!Number.isFinite(numericAge) || numericAge < 1 || numericAge > 120) {
+        return null;
+    }
+
+    let group;
+
+    if (numericAge <= 12) {
+        group = 'child';
+    } else if (numericAge <= 18) {
+        group = 'teenager';
+    } else if (numericAge <= 59) {
+        group = 'adult';
+    } else {
+        group = 'senior';
+    }
+
+    const suggestions = ageAdviceGroups[group];
+    const randomIndex = Math.floor(Math.random() * suggestions.length);
+
+    return suggestions[randomIndex];
+}
+
+function showAgeAdvice() {
+    const advice = getRandomAdvice(userAge);
+
+    if (!advice) {
+        ageAdvice.hidden = true;
+        ageAdviceText.textContent = '';
+        return;
+    }
+
+    ageAdviceText.textContent = advice;
+    ageAdvice.hidden = false;
+}
+
 
 // ===================================
 // MEMERIKSA SESI USER
@@ -36,10 +125,36 @@ async function checkUserSession() {
         document.getElementById('userGreeting').textContent =
             'Selamat datang, ' + result.username + '!';
 
+        userAge = result.age;
+
     } catch (error) {
+        console.error('Gagal memeriksa sesi:', error);
         window.location.href = '/';
     }
 }
+
+
+// ===================================
+// MENGAMBIL DAFTAR KAMERA
+// ===================================
+
+async function getAvailableCameras() {
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+
+        availableCameras = devices.filter(
+            device => device.kind === 'videoinput'
+        );
+
+        return availableCameras;
+
+    } catch (error) {
+        console.error('Gagal mendapatkan daftar kamera:', error);
+        availableCameras = [];
+        return [];
+    }
+}
+
 
 // ===================================
 // MENGAKTIFKAN KAMERA
@@ -50,12 +165,16 @@ async function activateCamera() {
         stopCamera();
 
         if (!navigator.mediaDevices?.getUserMedia) {
-            throw new Error('Browser tidak mendukung akses kamera.');
+            throw new Error(
+                'Browser tidak mendukung akses kamera. Gunakan HTTPS atau localhost.'
+            );
         }
+
+        currentFacingMode = 'environment';
 
         cameraStream = await navigator.mediaDevices.getUserMedia({
             video: {
-                facingMode: { ideal: 'environment' }
+                facingMode: { ideal: currentFacingMode }
             },
             audio: false
         });
@@ -63,26 +182,200 @@ async function activateCamera() {
         camera.srcObject = cameraStream;
         await camera.play();
 
+        await getAvailableCameras();
+        updateCurrentCameraIndex();
+
         camera.classList.add('active');
         previewImage.classList.remove('active');
         cameraPlaceholder.hidden = true;
 
         capturedBlob = null;
+
         scanButton.disabled = false;
         cameraButton.disabled = true;
         galleryButton.disabled = false;
         retakeButton.hidden = true;
 
+        switchCameraButton.hidden = false;
+        switchCameraButton.disabled = false;
+
         resultCard.hidden = true;
+        scannerWorkspace.classList.remove('has-result');
 
         statusMessage.textContent =
             'Kamera aktif. Arahkan produk ke kamera.';
 
     } catch (error) {
+        stopCamera();
+
+        switchCameraButton.hidden = true;
+
         statusMessage.textContent =
             'Kamera gagal diaktifkan: ' + error.message;
     }
 }
+
+
+// ===================================
+// MEMPERBARUI POSISI KAMERA AKTIF
+// ===================================
+
+function updateCurrentCameraIndex() {
+    if (!cameraStream) return;
+
+    const track = cameraStream.getVideoTracks()[0];
+
+    if (!track) return;
+
+    const settings = track.getSettings();
+
+    if (settings.deviceId) {
+        const index = availableCameras.findIndex(
+            device => device.deviceId === settings.deviceId
+        );
+
+        if (index !== -1) {
+            currentCameraIndex = index;
+        }
+    }
+}
+
+
+// ===================================
+// FITUR PUTAR / GANTI KAMERA
+// ===================================
+
+async function switchCamera() {
+    if (isSwitchingCamera) return;
+
+    if (!cameraStream) {
+        statusMessage.textContent = 'Aktifkan kamera terlebih dahulu.';
+        return;
+    }
+
+    isSwitchingCamera = true;
+    switchCameraButton.disabled = true;
+    scanButton.disabled = true;
+
+    try {
+        const oldFacingMode = currentFacingMode;
+
+        const track = cameraStream.getVideoTracks()[0];
+        const settings = track ? track.getSettings() : {};
+
+        const oldDeviceId = settings.deviceId;
+
+        // Memperbarui daftar kamera yang tersedia.
+        await getAvailableCameras();
+
+        // Hentikan kamera sebelumnya.
+        stopCamera();
+
+        let newStream = null;
+
+        // Coba mengganti kamera berdasarkan posisi depan/belakang.
+        const newFacingMode =
+            oldFacingMode === 'environment'
+                ? 'user'
+                : 'environment';
+
+        try {
+            newStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: {
+                        exact: newFacingMode
+                    }
+                },
+                audio: false
+            });
+
+            currentFacingMode = newFacingMode;
+
+        } catch (facingError) {
+            console.log(
+                'Pergantian berdasarkan posisi kamera tidak tersedia.',
+                facingError
+            );
+        }
+
+        // Jika facingMode tidak berhasil, coba kamera lain berdasarkan deviceId.
+        if (!newStream) {
+            await getAvailableCameras();
+
+            if (availableCameras.length < 2) {
+                throw new Error(
+                    'Perangkat ini hanya menyediakan satu kamera.'
+                );
+            }
+
+            let nextIndex = availableCameras.findIndex(
+                device => device.deviceId === oldDeviceId
+            );
+
+            if (nextIndex === -1) {
+                nextIndex = currentCameraIndex;
+            }
+
+            nextIndex = (nextIndex + 1) % availableCameras.length;
+
+            const nextCamera = availableCameras[nextIndex];
+
+            newStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    deviceId: {
+                        exact: nextCamera.deviceId
+                    }
+                },
+                audio: false
+            });
+
+            currentCameraIndex = nextIndex;
+
+            const label = nextCamera.label.toLowerCase();
+
+            currentFacingMode =
+                label.includes('front') ||
+                label.includes('user') ||
+                label.includes('depan')
+                    ? 'user'
+                    : 'environment';
+        }
+
+        cameraStream = newStream;
+
+        camera.srcObject = cameraStream;
+        await camera.play();
+
+        await getAvailableCameras();
+        updateCurrentCameraIndex();
+
+        statusMessage.textContent =
+            currentFacingMode === 'environment'
+                ? 'Kamera belakang aktif.'
+                : 'Kamera depan aktif.';
+
+    } catch (error) {
+        console.error('Gagal mengganti kamera:', error);
+
+        stopCamera();
+
+        switchCameraButton.hidden = true;
+        cameraButton.disabled = false;
+        scanButton.disabled = true;
+
+        statusMessage.textContent = error.message ||
+            'Kamera tidak dapat diganti. Silakan aktifkan kamera kembali.';
+
+    } finally {
+        isSwitchingCamera = false;
+        switchCameraButton.disabled = false;
+
+        if (cameraStream) {
+            scanButton.disabled = false;
+        }
+    }
+}
+
 
 // ===================================
 // MEMILIH GAMBAR DARI GALERI
@@ -136,15 +429,18 @@ function handleGallerySelection(event) {
 
     scanButton.disabled = false;
     cameraButton.disabled = false;
+    switchCameraButton.hidden = true;
     retakeButton.hidden = false;
 
     resultCard.hidden = true;
+    scannerWorkspace.classList.remove('has-result');
 
     statusMessage.textContent =
-        'Gambar berhasil dipilih. Tekan SCAN untuk memindai.';
+        'Gambar berhasil dipilih. Tekan SCAN PRODUK untuk memindai.';
 
     galleryInput.value = '';
 }
+
 
 // ===================================
 // MENGHENTIKAN KAMERA
@@ -158,6 +454,7 @@ function stopCamera() {
 
     camera.srcObject = null;
 }
+
 
 // ===================================
 // MENGAMBIL GAMBAR DARI KAMERA
@@ -195,6 +492,7 @@ async function captureImage() {
     });
 }
 
+
 // ===================================
 // PROSES PEMINDAIAN PRODUK
 // ===================================
@@ -204,11 +502,13 @@ async function scanProduct() {
         scanButton.disabled = true;
         galleryButton.disabled = true;
         cameraButton.disabled = true;
+        switchCameraButton.disabled = true;
 
         resultCard.hidden = true;
+        scannerWorkspace.classList.remove('has-result');
 
         statusMessage.textContent =
-            'Sedang memindai produk...';
+            'Sedang memindai produk. Mohon tunggu...';
 
         scanLine.classList.add('active');
 
@@ -240,6 +540,8 @@ async function scanProduct() {
 
         stopCamera();
 
+        switchCameraButton.hidden = true;
+
         const response = await fetch('/api/scan/upload', {
             method: 'POST',
             body: formData
@@ -266,8 +568,10 @@ async function scanProduct() {
         scanButton.disabled = !capturedBlob;
         galleryButton.disabled = false;
         cameraButton.disabled = false;
+        switchCameraButton.disabled = false;
     }
 }
+
 
 // ===================================
 // MENAMPILKAN HASIL PEMINDAIAN
@@ -277,6 +581,7 @@ function showResult(result) {
     const product = result.product;
 
     resultCard.hidden = false;
+    scannerWorkspace.classList.add('has-result');
 
     document.getElementById('resultStatus').textContent =
         result.scanStatus === 'found'
@@ -291,30 +596,40 @@ function showResult(result) {
         'Belum dikenali';
 
     document.getElementById('productBrand').textContent =
-        product?.brand || result.vision?.brand || '-';
+        product?.brand ||
+        result.vision?.brand ||
+        '-';
 
     document.getElementById('productCategory').textContent =
-        product?.category || result.vision?.category || '-';
+        product?.category ||
+        result.vision?.category ||
+        '-';
 
     document.getElementById('verificationStatus').textContent =
         product?.verification_status === 'verified'
             ? 'Terverifikasi'
-            : 'Belum terverifikasi';
+            : product
+                ? 'Belum terverifikasi'
+                : 'Belum dikenali';
 
     document.getElementById('productDescription').textContent =
-        product?.verification_status === 'verified'
-            ? product.description || '-'
-            : 'Informasi produk belum terverifikasi.';
+        product?.description || 'Informasi produk belum tersedia.';
 
     document.getElementById('productIngredients').textContent =
-        product?.verification_status === 'verified'
-            ? product.ingredients || '-'
-            : 'Komposisi belum terverifikasi.';
+        product?.ingredients || 'Komposisi belum tersedia.';
 
     const nutritionSection =
         document.getElementById('nutritionSection');
 
-    if (product?.verification_status === 'verified') {
+    const hasNutrition = product && [
+        product.calories,
+        product.sugar,
+        product.fat,
+        product.protein,
+        product.sodium
+    ].some(value => value !== null && value !== undefined && value !== '');
+
+    if (hasNutrition) {
         nutritionSection.hidden = false;
 
         document.getElementById('calories').textContent =
@@ -335,7 +650,10 @@ function showResult(result) {
     } else {
         nutritionSection.hidden = true;
     }
+
+    showAgeAdvice();
 }
+
 
 // ===================================
 // MENGULANG PEMINDAIAN
@@ -343,6 +661,8 @@ function showResult(result) {
 
 function retakeImage() {
     capturedBlob = null;
+
+    stopCamera();
 
     if (previewURL) {
         URL.revokeObjectURL(previewURL);
@@ -354,8 +674,14 @@ function retakeImage() {
     camera.classList.remove('active');
 
     resultCard.hidden = true;
+    scannerWorkspace.classList.remove('has-result');
+
+    ageAdvice.hidden = true;
+    ageAdviceText.textContent = '';
 
     scanButton.disabled = true;
+    cameraButton.disabled = false;
+    switchCameraButton.hidden = true;
     retakeButton.hidden = true;
 
     cameraPlaceholder.hidden = false;
@@ -363,6 +689,7 @@ function retakeImage() {
     statusMessage.textContent =
         'Silakan aktifkan kamera atau pilih gambar dari galeri.';
 }
+
 
 // ===================================
 // LOGOUT
@@ -379,11 +706,15 @@ async function logout() {
     }
 }
 
+
 // ===================================
 // EVENT TOMBOL
 // ===================================
 
 cameraButton.addEventListener('click', activateCamera);
+
+switchCameraButton.addEventListener('click', switchCamera);
+
 galleryButton.addEventListener('click', openGallery);
 
 galleryInput.addEventListener(
@@ -392,7 +723,14 @@ galleryInput.addEventListener(
 );
 
 scanButton.addEventListener('click', scanProduct);
+
 retakeButton.addEventListener('click', retakeImage);
+
 logoutButton.addEventListener('click', logout);
+
+
+// ===================================
+// MULAI
+// ===================================
 
 checkUserSession();

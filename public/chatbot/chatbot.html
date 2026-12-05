@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowly Assistant</title>
+    <link rel="stylesheet" href="chatbot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="chat-header">
+        <a href="/" class="logo">Knowly<span>.</span></a>
+        <a href="/" class="back-link">← Kembali ke Beranda</a>
+    </header>
+
+    <main class="chat-layout">
+
+        <section class="chat-intro">
+            <div class="bot-icon">✦</div>
+            <span class="chat-badge">KNOWLY ASSISTANT</span>
+            <h1>Ask Anything.<br><span>Know Everything.</span></h1>
+            <p>
+                Temukan informasi produk makanan dan minuman
+                kemasan melalui Knowly Assistant.
+            </p>
+        </section>
+
+        <section class="chat-card">
+
+            <div class="chat-card-header">
+                <div class="assistant-avatar">✦</div>
+                <div>
+                    <h2>Knowly Assistant</h2>
+                    <p><span class="online-dot"></span> Product Information Assistant</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">✦</div>
+                    <div class="message-content">
+                        Halo! Selamat datang di Knowly Assistant.
+                        <br><br>
+                        Saya siap membantu kamu mencari informasi
+                        produk makanan dan minuman kemasan dari
+                        database Knowly.
+                        <br><br>
+                        Apa yang ingin kamu ketahui?
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggestions">
+                <button onclick="sendSuggestion('Informasi produk Milo UHT')">
+                    Informasi Milo UHT
+                </button>
+                <button onclick="sendSuggestion('Cari produk cokelat')">
+                    Produk cokelat
+                </button>
+                <button onclick="sendSuggestion('Cara menggunakan Knowly')">
+                    Cara menggunakan Knowly
+                </button>
+            </div>
+
+            <form class="chat-input-area" id="chatForm">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Tanyakan sesuatu tentang produk..."
+                    autocomplete="off"
+                    maxlength="500"
+                    required
+                >
+                <button type="submit" id="sendButton">➤</button>
+            </form>
+
+            <p class="chat-disclaimer">
+                Knowly Assistant memberikan jawaban berdasarkan
+                informasi yang tersedia di database.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>
